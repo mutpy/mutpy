@@ -16,6 +16,16 @@ class ArgumentValueChanger(MutationOperator):
                 return node  # Return the modified node
         # No matching argument found, skip mutation
         raise MutationResign()
+    
+class FloatValueChanger(MutationOperator):
+    def mutate_Call(self, node):
+        if isinstance(node.func, ast.Attribute) and node.func.attr == 'float32' and isinstance(node.func.value, ast.Name) and node.func.value.id == 'np':
+            node.func.attr = 'float64'
+            return node
+        elif isinstance(node.func, ast.Attribute) and node.func.attr == 'float64' and isinstance(node.func.value, ast.Name) and node.func.value.id == 'np':
+            node.func.attr = 'float32'
+            return node
+        raise MutationResign()
 
 class AssignmentOperatorReplacement(AbstractArithmeticOperatorReplacement):
     def should_mutate(self, node):
