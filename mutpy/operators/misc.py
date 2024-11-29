@@ -19,10 +19,10 @@ class ArgumentValueChanger(MutationOperator):
     
 class FloatValueChanger(MutationOperator):
     def mutate_Call(self, node):
-        if isinstance(node.func, ast.Attribute) and node.func.attr == 'float32' and isinstance(node.func.value, ast.Name) and node.func.value.id == 'np':
+        if isinstance(node.func, ast.Attribute) and node.func.attr == 'float32':
             node.func.attr = 'float64'
             return node
-        elif isinstance(node.func, ast.Attribute) and node.func.attr == 'float64' and isinstance(node.func.value, ast.Name) and node.func.value.id == 'np':
+        elif isinstance(node.func, ast.Attribute) and node.func.attr == 'float64':
             node.func.attr = 'float32'
             return node
         raise MutationResign()
