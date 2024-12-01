@@ -17,15 +17,53 @@ class ArgumentValueChanger(MutationOperator):
         # No matching argument found, skip mutation
         raise MutationResign()
     
+# class TypeValueChanger(MutationOperator):
+#     def mutate_float32(self, node):
+#         if isinstance(node.func, ast.Attribute) and node.func.attr == 'float32':
+#             node.func.attr = 'float64'
+#             return node
+#         raise MutationResign()
+    
+#     def mutate_float64(self, node):
+#         if isinstance(node.func, ast.Attribute) and node.func.attr == 'float64':
+#             node.func.attr = 'float32'
+#             return node
+#         raise MutationResign()
+    
+#     def mutate_comp64(self, node): 
+#         if isinstance(node.func, ast.Attribute) and node.func.attr == 'complex64':
+#             node.func.attr = 'complex128'
+#             return node
+#         raise MutationResign()
+
+#     def mutate_comp128(self, node):
+#         if isinstance(node.func, ast.Attribute) and node.func.attr == 'complex128':
+#             node.func.attr = 'complex64'
+#             return node
+#         raise MutationResign()
+
 class FloatValueChanger(MutationOperator):
     def mutate_Call(self, node):
-        if isinstance(node.func, ast.Attribute) and node.func.attr == 'float32':
-            node.func.attr = 'float64'
-            return node
-        elif isinstance(node.func, ast.Attribute) and node.func.attr == 'float64':
+        if isinstance(node.func, ast.Attribute) and node.func.attr == 'float64':
             node.func.attr = 'float32'
             return node
+        else:
+            if(isinstance(node, ast.Call)):
+                # print(node.args)
+                if(len(node.args)>0):
+                    if(isinstance(node.args[0], ast.Attribute) and node.args[0].attr == 'float64'):
+                        node.args[0].attr = 'float32'
+                        return node
+                        # print(node.args[0].attr)
+
+        # elif isinstance(node.func, ast.Attribute) and node.func.attr == 'float32':
+        #     node.func.attr = 'float64'
+        #     return node
+        # elif isinstance(node.value, ast.Name) and node.attr == 'float32':
+        #     node.func.attr = 'float64'
+        #     return node
         raise MutationResign()
+
     
 class ComplexValueChanger(MutationOperator):
     def mutate_Call(self, node):
