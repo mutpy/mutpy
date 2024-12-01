@@ -26,6 +26,16 @@ class FloatValueChanger(MutationOperator):
             node.func.attr = 'float32'
             return node
         raise MutationResign()
+    
+class ComplexValueChanger(MutationOperator):
+    def mutate_Call(self, node):
+        if isinstance(node.func, ast.Attribute) and node.func.attr == 'complex64':
+            node.func.attr = 'complex128'
+            return node
+        elif isinstance(node.func, ast.Attribute) and node.func.attr == 'complex128':
+            node.func.attr = 'complex64'
+            return node
+        raise MutationResign()
 
 class AssignmentOperatorReplacement(AbstractArithmeticOperatorReplacement):
     def should_mutate(self, node):
