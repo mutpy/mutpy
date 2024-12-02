@@ -1,6 +1,7 @@
 import ast
 
 from mutpy import utils
+from mutpy.operators import copy_node
 from mutpy.operators.arithmetic import AbstractArithmeticOperatorReplacement
 from mutpy.operators.base import MutationOperator, MutationResign
 
@@ -18,39 +19,77 @@ class ArgumentValueChanger(MutationOperator):
         raise MutationResign()
 
 class FloatValueChanger(MutationOperator):
-    def mutate_Call_float32(self, node):
+    #1280
+    @copy_node
+    def mutate_Call_float64attr(self, node):
         if isinstance(node.func, ast.Attribute) and node.func.attr == 'float64':
             node.func.attr = 'float32'
             return node
         raise MutationResign()
-
-    def mutate_Call_float64(self, node):
-        if isinstance(node.func, ast.Attribute) and node.func.attr == 'float32':
-            node.func.attr = 'float64'
-            return node
+    
+    #405, 1934
+    @copy_node
+    def mutate_Assign_float64(self, node):
+        if(isinstance(node.value, ast.IfExp)):
+            # print(node.value.orelse)
+            if(isinstance(node.value.orelse, ast.Attribute)):
+                if(node.value.orelse.attr=="float64"):
+                    node.value.orelse.attr="float32"
+                    return node
+        raise MutationResign()
+    
+    #400, 1053
+    @copy_node
+    def mutate_Call_float64arg(self, node):
+        if(len(node.args)>0):
+            # print(node.args)
+            if(isinstance(node.args[0], ast.Attribute) and node.args[0].attr == 'float64'):
+                node.args[0].attr = 'float32'
+                return node
         raise MutationResign()
 
-    def mutate_If_float32(self, node):
-        # print(node.body)
-        if(len(node.body)>0):
-            if(isinstance(node.body[0], ast.Assign)):
-                # print(node.body[0].value)
-                if(isinstance(node.body[0].value, ast.IfExp)):
-                    if(isinstance(node.body[0].value.orelse, ast.Attribute) and node.body[0].value.orelse.attr=="float32"):
-                        node.body[0].value.orelse.attr = "float64"
-                        return node
-        raise MutationResign()
-                    
+    #1248
+    @copy_node
     def mutate_If_float64(self, node):
-        # print(node.body)
+        # print(node.body) 
         if(len(node.body)>0):
             if(isinstance(node.body[0], ast.Assign)):
                 # print(node.body[0].value)
                 if(isinstance(node.body[0].value, ast.IfExp)):
-                    if(isinstance(node.body[0].value.orelse, ast.Attribute) and node.body[0].value.orelse.attr=="float64"):
-                        node.body[0].value.orelse.attr = "float32"
-                        return node
+                    if(isinstance(node.body[0].value.body, ast.Attribute)):
+                        if node.body[0].value.body.attr=="float64":
+                            node.body[0].value.body.attr="float32"
+                            return node
         raise MutationResign()
+    
+    # def mutate_Call_float32attr(self, node):
+    #     if isinstance(node.func, ast.Attribute) and node.func.attr == 'float64':
+    #         node.func.attr = 'float32'
+    #         return node
+    #     raise MutationResign()
+
+    # def mutate_If_float32(self, node):
+    #     # print(node.body)
+    #     if(len(node.body)>0):
+    #         if(isinstance(node.body[0], ast.Assign)):
+    #             # print(node.body[0].value)
+    #             if(isinstance(node.body[0].value, ast.IfExp)):
+    #                 if(isinstance(node.body[0].value.orelse, ast.Attribute) and node.body[0].value.orelse.attr=="float32"):
+    #                     node.body[0].value.orelse.attr = "float64"
+    #                     return node
+    #     raise MutationResign()
+
+    #not needed        
+    # def mutate_If_float642(self, node):
+    #     # print(node.body)
+    #     if(len(node.body)>0):
+    #         if(isinstance(node.body[0], ast.Assign)):
+    #             # print(node.body[0].value)
+    #             if(isinstance(node.body[0].value, ast.IfExp)):
+    #                 if(isinstance(node.body[0].value.orelse, ast.Attribute) and node.body[0].value.orelse.attr=="float64"):
+    #                     node.body[0].value.orelse.attr = "float32"
+    #                     return node
+    #     raise MutationResign()
 
     
 class ComplexValueChanger(MutationOperator):
