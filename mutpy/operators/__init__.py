@@ -14,8 +14,8 @@ SuperCallingInsert = utils.get_by_python_version([
 
 standard_operators = {
     ArgumentValueChanger,
-    FloatValueChanger,
-    ComplexValueChanger,
+    FloatTypeChanger,
+    ComplexTypeChanger,
     ArithmeticOperatorDeletion,
     ArithmeticOperatorReplacement,
     AssignmentOperatorReplacement,

@@ -18,7 +18,7 @@ class ArgumentValueChanger(MutationOperator):
         # No matching argument found, skip mutation
         raise MutationResign()
 
-class FloatValueChanger(MutationOperator):
+class FloatTypeChanger(MutationOperator):
     #1280
     @copy_node
     def mutate_Call_float64attr(self, node):
@@ -27,14 +27,16 @@ class FloatValueChanger(MutationOperator):
             return node
         raise MutationResign()
     
-    #405, 1934
+    #403, 405, 1934
     @copy_node
-    def mutate_Assign_float64(self, node):
+    def mutate_Assign_float(self, node):
         if(isinstance(node.value, ast.IfExp)):
-            # print(node.value.orelse)
             if(isinstance(node.value.orelse, ast.Attribute)):
                 if(node.value.orelse.attr=="float64"):
                     node.value.orelse.attr="float32"
+                    return node
+                elif(node.value.orelse.attr=="float32"):
+                    node.value.orelse.attr="float64"
                     return node
         raise MutationResign()
     
@@ -42,7 +44,6 @@ class FloatValueChanger(MutationOperator):
     @copy_node
     def mutate_Call_float64arg(self, node):
         if(len(node.args)>0):
-            # print(node.args)
             if(isinstance(node.args[0], ast.Attribute) and node.args[0].attr == 'float64'):
                 node.args[0].attr = 'float32'
                 return node
@@ -51,10 +52,8 @@ class FloatValueChanger(MutationOperator):
     #1248
     @copy_node
     def mutate_If_float64(self, node):
-        # print(node.body) 
         if(len(node.body)>0):
             if(isinstance(node.body[0], ast.Assign)):
-                # print(node.body[0].value)
                 if(isinstance(node.body[0].value, ast.IfExp)):
                     if(isinstance(node.body[0].value.body, ast.Attribute)):
                         if node.body[0].value.body.attr=="float64":
@@ -62,42 +61,36 @@ class FloatValueChanger(MutationOperator):
                             return node
         raise MutationResign()
     
-    # def mutate_Call_float32attr(self, node):
-    #     if isinstance(node.func, ast.Attribute) and node.func.attr == 'float64':
-    #         node.func.attr = 'float32'
-    #         return node
-    #     raise MutationResign()
-
-    # def mutate_If_float32(self, node):
-    #     # print(node.body)
-    #     if(len(node.body)>0):
-    #         if(isinstance(node.body[0], ast.Assign)):
-    #             # print(node.body[0].value)
-    #             if(isinstance(node.body[0].value, ast.IfExp)):
-    #                 if(isinstance(node.body[0].value.orelse, ast.Attribute) and node.body[0].value.orelse.attr=="float32"):
-    #                     node.body[0].value.orelse.attr = "float64"
-    #                     return node
-    #     raise MutationResign()
-
-    #not needed        
-    # def mutate_If_float642(self, node):
-    #     # print(node.body)
-    #     if(len(node.body)>0):
-    #         if(isinstance(node.body[0], ast.Assign)):
-    #             # print(node.body[0].value)
-    #             if(isinstance(node.body[0].value, ast.IfExp)):
-    #                 if(isinstance(node.body[0].value.orelse, ast.Attribute) and node.body[0].value.orelse.attr=="float64"):
-    #                     node.body[0].value.orelse.attr = "float32"
-    #                     return node
-    #     raise MutationResign()
-
+class ComplexTypeChanger(MutationOperator):
+    # 403, 405, 1934
+    @copy_node
+    def mutate_Assign_complex64(self, node):
+        if(isinstance(node.value, ast.IfExp)):
+            if(isinstance(node.value.body, ast.Attribute)):
+                if(node.value.body.attr=="complex64"):
+                    node.value.body.attr="complex128"
+                    return node
+                elif(node.value.body.attr=="complex128"):
+                    node.value.body.attr="complex64"
+                    return node
+        raise MutationResign()
     
-class ComplexValueChanger(MutationOperator):
-    def mutate_Call(self, node):
-        if isinstance(node.func, ast.Attribute) and node.func.attr == 'complex64':
-            node.func.attr = 'complex128'
-            return node
-        elif isinstance(node.func, ast.Attribute) and node.func.attr == 'complex128':
+    #1248
+    @copy_node
+    def mutate_If_complex128(self, node):
+        if(len(node.body)>0):
+            if(isinstance(node.body[0], ast.Assign)):
+                if(isinstance(node.body[0].value, ast.IfExp)):
+                    if(isinstance(node.body[0].value.orelse, ast.Attribute)):
+                        if node.body[0].value.orelse.attr=="complex128":
+                            node.body[0].value.orelse.attr="complex64"
+                            return node
+        raise MutationResign()
+    
+    #1280
+    @copy_node
+    def mutate_Call_complex128attr(self, node):
+        if isinstance(node.func, ast.Attribute) and node.func.attr == 'complex128':
             node.func.attr = 'complex64'
             return node
         raise MutationResign()
