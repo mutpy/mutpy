@@ -1,7 +1,7 @@
 import numpy as np
 import pandas as pd
 import unittest
-from float import floatMul, comMul
+from example.float import floatMul, comMul
 
 class testFloat(unittest.TestCase):
     def test_floatMul(self):
